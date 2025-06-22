@@ -1,0 +1,46 @@
+<%= form_with(model: book) do |form| %>
+  <% if book.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(book.errors.count, "Fehler") %> verhinderten das Speichern des Buches:</h2>
+      <ul>
+        <% book.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :title, "Titel", style: "display: block" %>
+    <%= form.text_field :title %>
+  </div>
+
+  <div>
+    <%= form.label :publisher, "Verlag", style: "display: block" %>
+    <%= form.text_field :publisher %>
+  </div>
+
+  <div>
+    <%= form.label :pub_year, "Erscheinungsjahr", style: "display: block" %>
+    <%= form.number_field :pub_year %>
+  </div>
+
+  <div>
+    <%= form.label :edition, "Auflage", style: "display: block" %>
+    <%= form.number_field :edition %>
+  </div>
+
+  <div>
+    <%= form.label :isbn, "ISBN", style: "display: block" %>
+    <%= form.text_field :isbn %>
+  </div>
+
+  <div>
+    <%= form.label :author_ids, "Autor:innen", style: "display: block" %>
+    <%= form.collection_select :author_ids, Author.all, :id, :short_name, {}, multiple: true %>
+  </div>
+
+  <div>
+    <%= form.submit "Speichern" %>
+  </div>
+<% end

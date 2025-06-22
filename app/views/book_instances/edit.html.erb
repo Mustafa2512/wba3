@@ -1,0 +1,12 @@
+<% content_for :title, "Editing book instance" %>
+
+<h1>Editing book instance</h1>
+
+<%= render "form", book_instance: @book_instance %>
+
+<br>
+
+<div>
+  <%= link_to "Show this book instance", @book_instance %> |
+  <%= link_to "Back to book instances", book_instances_path %>
+</div>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Wba" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :application, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body style="display: flex; font-family: sans-serif; font-size: 1.2em">
+    <!-- Sidebar -->
+    <nav style="min-width: 250px; background: #dce0f0; padding: 1em;">
+      <h3>Autor(innen)</h3>
+      <ul>
+        <li><%= link_to "alle", authors_path %></li>
+        <li><%= link_to "ohne Buch", "#" %></li>
+      </ul>
+
+      <h3>Bücher</h3>
+      <ul>
+        <li><%= link_to "alle", books_path %></li>
+        <li><%= link_to "ohne Autoren", "#" %></li>
+        <li><%= link_to "ohne Buchbestand", "#" %></li>
+      </ul>
+
+      <h3>Buchexemplare</h3>
+      <ul>
+        <li><%= link_to "Gesamtbestand", book_instances_path %></li>
+        <li><%= link_to "ausleihbare", "#" %></li>
+        <li><%= link_to "vorgemerkte", "#" %></li>
+        <li><%= link_to "ausgeliehene", "#" %></li>
+        <li><%= link_to "überfällige", "#" %></li>
+      </ul>
+
+      <h3>Benutzer/innen</h3>
+      <ul>
+        <li><%= link_to "alle", users_path %></li>
+        <li><%= link_to "mit Vormerkungen", "#" %></li>
+        <li><%= link_to "mit Ausleihen", "#" %></li>
+        <li><%= link_to "mit überfälligen Büchern", "#" %></li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main style="flex-grow: 1; padding: 1em;">
+      <%= yield %>
+    </main>
+  </body>
+</html>

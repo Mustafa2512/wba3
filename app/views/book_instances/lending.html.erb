@@ -1,0 +1,43 @@
+<h1>Ausleihe / Reservierung</h1>
+
+<%= form_with model: @book_instance,
+              url: lend_book_instance_path(@book_instance),
+              method: :patch do |f| %>
+
+  <div class="field">
+    <%= f.label :lended_by_id, "Ausgeliehen von" %><br>
+    <%= f.collection_select :lended_by_id,
+                            User.all,
+                            :id,
+                            :email,
+                            include_blank: true %>
+  </div>
+
+  <div class="field">
+    <%= f.label :reserved_by_id, "Reserviert von" %><br>
+    <%= f.collection_select :reserved_by_id,
+                            User.all,
+                            :id,
+                            :email,
+                            include_blank: true %>
+  </div>
+
+  <div class="field">
+    <%= f.label :checkout_at, "Ausleihdatum" %><br>
+    <%= f.datetime_local_field :checkout_at %>
+  </div>
+
+  <div class="field">
+    <%= f.label :due_at, "Fällig am" %><br>
+    <%= f.date_field :due_at %>
+  </div>
+
+  <div class="field">
+    <%= f.label :returned_at, "Rückgabe-Datum" %><br>
+    <%= f.datetime_local_field :returned_at %>
+  </div>
+
+  <div class="actions">
+    <%= f.submit "Speichern" %>
+  </div>
+<% end %>

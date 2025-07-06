@@ -1,0 +1,35 @@
+<%= form_with model: @book_instance do |f| %>
+  <% if @book_instance.errors.any? %>
+    <div id="errors" style="color:red;">
+      <h2><%= pluralize(@book_instance.errors.count, "Fehler") %> verhinderten das Speichern:</h2>
+      <ul>
+        <% @book_instance.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :book_id, "Buch" %><br>
+    <%= f.collection_select :book_id,
+                            Book.all,
+                            :id,
+                            :title,
+                            include_blank: true %>
+  </div>
+
+  <div class="field">
+    <%= f.label :shelfmark, "Signatur" %><br>
+    <%= f.text_field :shelfmark %>
+  </div>
+
+  <div class="field">
+    <%= f.label :purchased_at, "Erworben am" %><br>
+    <%= f.date_field :purchased_at %>
+  </div>
+
+  <div class="actions">
+    <%= f.submit "Speichern" %>
+  </div>
+<% end %>

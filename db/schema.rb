@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_06_22_110750) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_06_182841) do
   create_table "authors", force: :cascade do |t|
     t.string "family_name"
     t.string "given_name"
@@ -30,8 +30,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_22_110750) do
     t.integer "book_id", null: false
     t.string "shelfmark"
     t.date "purchased_at"
-    t.integer "lended_by_id", null: false
-    t.integer "reserved_by_id", null: false
+    t.integer "lended_by_id"
+    t.integer "reserved_by_id"
     t.datetime "checkout_at"
     t.date "due_at"
     t.datetime "returned_at"
@@ -71,6 +71,4 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_22_110750) do
   end
 
   add_foreign_key "book_instances", "books"
-  add_foreign_key "book_instances", "lended_bies"
-  add_foreign_key "book_instances", "reserved_bies"
 end

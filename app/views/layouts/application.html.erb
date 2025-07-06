@@ -1,59 +1,75 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Wba" %></title>
+    <title><%= content_for?(:title) ? yield(:title) : "Fachbibliothek" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
-    <%= yield :head %>
-
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%= stylesheet_link_tag :application, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body style="display: flex; font-family: sans-serif; font-size: 1.2em">
+  <body style="display: flex; margin: 0; font-family: sans-serif; font-size: 1.2em;">
+
+    <!-- Login-Status -->
+    <div style="position:absolute; top:15px; right:30px; font-size:0.9em;">
+      <% if user_signed_in? %>
+        👤 <strong><%= current_user.email %></strong>
+        <%= button_to "Abmelden",
+              destroy_user_session_path,
+              method: :delete,
+              data: { confirm: "Wirklich abmelden?" },
+              form: { style: "display:inline" } %>
+      <% else %>
+        <%= link_to "Login", new_user_session_path %>
+      <% end %>
+    </div>
+
     <!-- Sidebar -->
-    <nav style="min-width: 250px; background: #dce0f0; padding: 1em;">
-      <h3>Autor(innen)</h3>
-      <ul>
-        <li><%= link_to "alle", authors_path %></li>
-        <li><%= link_to "ohne Buch", "#" %></li>
-      </ul>
+    <nav style="min-width:250px; background:#e5e8fb; padding:1em; height:100vh;">
+      <% if current_user&.is_admin? %>
+        <h3>Autor(innen)</h3>
+        <ul>
+          <li><%= link_to "alle Autor:innen", authors_path %></li>
+          <li><%= link_to "Autor:innen ohne Buch", authors_path(filter: 'no_books') %></li>
+        </ul>
+      <% end %>
 
       <h3>Bücher</h3>
       <ul>
-        <li><%= link_to "alle", books_path %></li>
-        <li><%= link_to "ohne Autoren", "#" %></li>
-        <li><%= link_to "ohne Buchbestand", "#" %></li>
+        <% if user_signed_in? && current_user.is_admin? %>
+          <li><%= link_to "alle Bücher", books_path %></li>
+          <li><%= link_to "Bücher ohne Autor:innen", books_path(filter: 'without_authors') %></li>
+          <li><%= link_to "Bücher ohne Bestand", books_path(filter: 'without_instances') %></li>
+        <% elsif user_signed_in? %>
+          <li><%= link_to "meine ausgeliehenen Bücher", books_path %></li>
+        <% else %>
+          <li><%= link_to "alle Bücher (Login nötig)", new_user_session_path %></li>
+        <% end %>
       </ul>
 
-      <h3>Buchexemplare</h3>
-      <ul>
-        <li><%= link_to "Gesamtbestand", book_instances_path %></li>
-        <li><%= link_to "ausleihbare", "#" %></li>
-        <li><%= link_to "vorgemerkte", "#" %></li>
-        <li><%= link_to "ausgeliehene", "#" %></li>
-        <li><%= link_to "überfällige", "#" %></li>
-      </ul>
+      <% if current_user&.is_admin? %>
+        <h3>Buchexemplare</h3>
+        <ul>
+          <li><%= link_to "Gesamtbestand", book_instances_path %></li>
+          <li><%= link_to "ausleihbare", book_instances_path(filter: 'ausleihbare') %></li>
+          <li><%= link_to "vorgemerkte", book_instances_path(filter: 'vorgemerkte') %></li>
+          <li><%= link_to "ausgeliehene", book_instances_path(filter: 'ausgeliehene') %></li>
+          <li><%= link_to "überfällige", book_instances_path(filter: 'ueberfaellige') %></li>
+        </ul>
 
-      <h3>Benutzer/innen</h3>
-      <ul>
-        <li><%= link_to "alle", users_path %></li>
-        <li><%= link_to "mit Vormerkungen", "#" %></li>
-        <li><%= link_to "mit Ausleihen", "#" %></li>
-        <li><%= link_to "mit überfälligen Büchern", "#" %></li>
-      </ul>
+        <h3>Benutzer/innen</h3>
+        <ul>
+          <li><%= link_to "alle Benutzer:innen", users_path %></li>
+          <li><%= link_to "mit Vormerkungen", users_path(filter: 'with_reservations') %></li>
+          <li><%= link_to "mit Ausleihen", users_path(filter: 'with_loans') %></li>
+          <li><%= link_to "mit überfälligen Büchern", users_path(filter: 'with_overdues') %></li>
+        </ul>
+      <% end %>
     </nav>
 
     <!-- Main Content -->
-    <main style="flex-grow: 1; padding: 1em;">
+    <main style="flex-grow:1;padding:1em;">
       <%= yield %>
     </main>
   </body>

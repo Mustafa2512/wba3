@@ -1,0 +1,51 @@
+<%= form_with(model: book_instance, url: book_instance_path(book_instance), local: true) do |f| %>
+  <% if book_instance.errors.any? %>
+    <div id="error_explanation">
+      <h2><%= pluralize(book_instance.errors.count, "Fehler") %> verhinderten das Speichern:</h2>
+      <ul>
+        <% book_instance.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :book_id, "Buch" %><br>
+    <%= f.collection_select :book_id, Book.all, :id, :title, disabled: true %>
+  </div>
+
+  <div>
+    <%= f.label :shelfmark, "Signatur" %><br>
+    <%= f.text_field :shelfmark, disabled: true %>
+  </div>
+
+  <div>
+    <%= f.label :lended_by_id, "Ausgeliehen an" %><br>
+    <%= f.collection_select :lended_by_id, User.all, :id, :email, include_blank: true %>
+  </div>
+
+  <div>
+    <%= f.label :checkout_at, "Ausleihdatum" %><br>
+    <%= f.datetime_local_field :checkout_at %>
+  </div>
+
+  <div>
+    <%= f.label :due_at, "Fällig am" %><br>
+    <%= f.date_field :due_at %>
+  </div>
+
+  <div>
+    <%= f.label :returned_at, "Rückgabe am" %><br>
+    <%= f.datetime_local_field :returned_at %>
+  </div>
+
+  <div>
+    <%= f.label :reserved_by_id, "Reserviert von" %><br>
+    <%= f.collection_select :reserved_by_id, User.all, :id, :email, include_blank: true %>
+  </div>
+
+  <div>
+    <%= f.submit "Speichern" %>
+  </div>
+<% end %>

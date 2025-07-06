@@ -1,0 +1,20 @@
+<h1>Alle Benutzer:innen</h1>
+
+<table style="width: 100%; border-collapse: collapse;">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Email</th>
+      <th>Aktionen</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @users.each do |user| %>
+      <tr>
+        <td><%= user.id %></td>
+        <td><%= user.email %></td>
+        <td><%= link_to "Anzeigen", user_path(user) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

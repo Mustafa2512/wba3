@@ -1,0 +1,32 @@
+<p>
+  <strong>Buch:</strong>
+  <%= book_instance.book.title %>
+</p>
+<p>
+  <strong>Signatur:</strong>
+  <%= book_instance.shelfmark %>
+</p>
+<p>
+  <strong>Erworben am:</strong>
+  <%= book_instance.purchased_at %>
+</p>
+<p>
+  <strong>Ausgeliehen an:</strong>
+  <%= book_instance.lended_by&.email || '–' %>
+</p>
+<p>
+  <strong>Ausleihdatum:</strong>
+  <%= book_instance.checkout_at || '–' %>
+</p>
+<p>
+  <strong>Fällig am:</strong>
+  <%= book_instance.due_at || '–' %>
+</p>
+<p>
+  <strong>Rückgabe am:</strong>
+  <%= book_instance.returned_at || '–' %>
+</p>
+<p>
+  <strong>Reserviert von:</strong>
+  <%= book_instance.reserved_by&.email || '–' %>
+</p>

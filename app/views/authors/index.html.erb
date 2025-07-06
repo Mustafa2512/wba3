@@ -1,16 +1,39 @@
-<p style="color: green"><%= notice %></p>
+<h1>Autor:innen</h1>
 
-<% content_for :title, "Authors" %>
+<nav>
+  <%= link_to "alle", authors_path %> |
+  <%= link_to "ohne Buch", ohne_buch_authors_path %>
+</nav>
 
-<h1>Authors</h1>
+<table style="width:100%;border-collapse:collapse;">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Anzahl Bücher</th>
+      <% if current_user&.is_admin? %>
+        <th>Aktionen</th>
+      <% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <% @authors.each do |a| %>
+      <tr>
+        <td><%= "#{a.given_name} #{a.family_name}" %></td>
+        <td><%= a.books.count %></td>
+        <% if current_user.is_admin? %>
+          <td>
+            <%= link_to "Anzeigen", author_path(a) %> |
+            <%= link_to "Bearbeiten", edit_author_path(a) %> |
+            <%= link_to "Löschen", author_path(a),
+                        method: :delete,
+                        data: { confirm: "Wirklich löschen?" } %>
+          </td>
+        <% end %>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
 
-<div id="authors">
-  <% @authors.each do |author| %>
-    <%= render author %>
-    <p>
-      <%= link_to "Show this author", author %>
-    </p>
-  <% end %>
-</div>
-
-<%= link_to "New author", new_author_path %>
+<% if current_user.is_admin? %>
+  <p><%= link_to "Neue Autor:in anlegen", new_author_path %></p>
+<% end %>

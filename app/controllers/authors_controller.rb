@@ -1,70 +1,69 @@
 class AuthorsController < ApplicationController
-  before_action :set_author, only: %i[ show edit update destroy ]
+  before_action :authenticate_user!, except: %i[index show ohne_buch]
 
-  # GET /authors or /authors.json
   def index
-    @authors = Author.all
+    @filter = params[:filter]
+    @authors =
+      case @filter
+      when "ohne_buch"
+        Author.left_joins(:books).where(books: { id: nil })
+      else
+        Author.all
+      end
   end
 
-  # GET /authors/1 or /authors/1.json
+  def ohne_buch
+    index
+    render :index
+  end
+
   def show
+    @author = Author.find(params[:id])
   end
 
-  # GET /authors/new
   def new
+    authorize_admin!
     @author = Author.new
   end
 
-  # GET /authors/1/edit
-  def edit
-  end
-
-  # POST /authors or /authors.json
   def create
+    authorize_admin!
     @author = Author.new(author_params)
-
-    respond_to do |format|
-      if @author.save
-        format.html { redirect_to @author, notice: "Author was successfully created." }
-        format.json { render :show, status: :created, location: @author }
-      else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @author.errors, status: :unprocessable_entity }
-      end
+    if author.save
+      redirect_to authors_path, notice: "Autor:in angelegt."
+    else
+      render :new
     end
   end
 
-  # PATCH/PUT /authors/1 or /authors/1.json
+  def edit
+    authorize_admin!
+    @author = Author.find(params[:id])
+  end
+
   def update
-    respond_to do |format|
-      if @author.update(author_params)
-        format.html { redirect_to @author, notice: "Author was successfully updated." }
-        format.json { render :show, status: :ok, location: @author }
-      else
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @author.errors, status: :unprocessable_entity }
-      end
+    authorize_admin!
+    @author = Author.find(params[:id])
+    if author.update(author_params)
+      redirect_to author_path(author), notice: "Autor:in aktualisiert."
+    else
+      render :edit
     end
   end
 
-  # DELETE /authors/1 or /authors/1.json
   def destroy
-    @author.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to authors_path, status: :see_other, notice: "Author was successfully destroyed." }
-      format.json { head :no_content }
-    end
+    authorize_admin!
+    Author.find(params[:id]).destroy
+    redirect_to authors_path, status: :see_other, notice: "Autor:in gelöscht."
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_author
-      @author = Author.find(params.expect(:id))
-    end
 
-    # Only allow a list of trusted parameters through.
-    def author_params
-      params.expect(author: [ :family_name, :given_name, :affiliation ])
-    end
+  def authorize_admin!
+    redirect_to root_path, alert: "Zugriff verweigert." unless current_user&.is_admin?
+  end
+
+  def author_params
+    params.require(:author).permit(:given_name, :family_name, :affiliation)
+  end
 end

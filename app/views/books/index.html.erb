@@ -8,8 +8,11 @@
       <th>Erscheinungsjahr</th>
       <th># Aut.</th>
       <th># Exemplare</th>
-      <th>Ausgabe</th>
+      <th>Auflage</th>
       <th>ISBN</th>
+      <% if current_user.is_admin? %>
+        <th>Ausgeliehen von</th>
+      <% end %>
       <th>Aktionen</th>
     </tr>
   </thead>
@@ -23,14 +26,31 @@
         <td><%= book.book_instances.count %></td>
         <td><%= book.edition %></td>
         <td><%= book.isbn %></td>
+        <% if current_user.is_admin? %>
+          <td>
+            <%=
+              book.book_instances
+                  .map { |inst| inst.lended_by&.email }
+                  .compact
+                  .uniq
+                  .join(", ")
+            %>
+          </td>
+        <% end %>
         <td>
-          <%= link_to "Details", book %>
-          <%= link_to "Ändern", edit_book_path(book) %>
-          <%= link_to "Löschen", book, method: :delete, data: { confirm: "Wirklich löschen?" } %>
+          <%= link_to "Details", book_path(book) %>
+          <% if current_user.is_admin? %>
+            | <%= link_to "Ändern", edit_book_path(book) %>
+            | <%= link_to "Löschen", book_path(book),
+                         method: :delete,
+                         data: { confirm: "Wirklich löschen?" } %>
+          <% end %>
         </td>
       </tr>
     <% end %>
   </tbody>
 </table>
 
-<p><%= link_to "Neues Buch anlegen", new_book_path %></p>
+<% if current_user.is_admin? %>
+  <p><%= link_to "Neues Buch anlegen", new_book_path %></p>
+<% end %>
